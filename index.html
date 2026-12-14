@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPod nano</title>
+<style>
+html,body{background:transparent;margin:0}
+*{box-sizing:border-box;min-width:0}
+body{padding:10px;font:16px/1.5 "Ubuntu",Inter,system-ui,sans-serif;overflow:hidden;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Les thèmes de l'écran (des "variables" de couleur) ===== */
+.vitre{--fond:#fafafa;--texte:#111;--gris:#666;--ligne:#e2e2e2;--barre1:#fff;--barre2:#e9e9e9;--sel1:#4aa8ff;--sel2:#1c7ee6;--piste:#ddd}
+.vitre[data-theme=nuit]{--fond:#121214;--texte:#f2f2f2;--gris:#9a9aa2;--ligne:#2a2a2e;--barre1:#2a2a2e;--barre2:#1b1b1e;--sel1:#7a5cff;--sel2:#5a3de0;--piste:#333}
+.vitre[data-theme=rose]{--fond:#fff0f5;--texte:#3a1022;--gris:#9b5a75;--ligne:#f6d3e1;--barre1:#ffe1ec;--barre2:#ffc9dc;--sel1:#ff6fa5;--sel2:#e8457f;--piste:#f6cadb}
+.vitre[data-theme=bordeaux]{--fond:#1a0b0f;--texte:#f5e6c8;--gris:#c9a96b;--ligne:#3a1a22;--barre1:#4a1622;--barre2:#2c0d14;--sel1:#c9a24a;--sel2:#9c7a2a;--piste:#3d1c24}
+.vitre[data-theme=menthe]{--fond:#eefbf6;--texte:#0f3329;--gris:#4e7d70;--ligne:#cdeee2;--barre1:#dff7ee;--barre2:#c4efdf;--sel1:#2fc79a;--sel2:#16a17a;--piste:#c8e9dc}
+
+/* ===== Le boîtier ===== */
+.ipod{
+  position:relative;               /* repère (0,0) pour les boutons */
+  width:300px;aspect-ratio:320/620;
+  -webkit-app-region:drag;         /* on attrape l'iPod pour le déplacer */
+  border-radius:9% / 4.6%;
+  background:linear-gradient(90deg,#9ea3a8,#e6e8ea 18%,#f7f8f9 50%,#dfe2e5 82%,#9a9fa4);
+  box-shadow:0 4px 8px -2px #0006,inset 0 0 0 1px #fff8,inset 0 -6px 12px #0002;
+}
+.ecran{position:absolute;left:8%;right:8%;top:4.5%;height:46%;background:#0d0d0f;border-radius:6%/5%;padding:3.5%}
+.vitre{-webkit-app-region:no-drag;height:100%;background:var(--fond);color:var(--texte);border-radius:4%/3.4%;display:flex;flex-direction:column;overflow:hidden;font-size:11px;transition:background .3s}
+.barre{display:flex;align-items:center;gap:4px;padding:4% 6%;background:linear-gradient(var(--barre1),var(--barre2));border-bottom:1px solid var(--ligne);font-weight:600}
+.barre b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#melange{cursor:pointer;opacity:.25;font-size:1.1em}
+#melange.on{opacity:1}
+.pile{width:1.9em;height:.95em;border:2px solid currentColor;border-radius:3px;position:relative;padding:1px;flex:none}
+.pile::after{content:"";position:absolute;right:-4px;top:25%;height:50%;width:2px;background:currentColor}
+.pile i{display:block;height:100%;background:currentColor;border-radius:1px}
+
+.lecture{display:flex;flex-direction:column;flex:1;min-height:0}
+.pochette{flex:1;display:flex;align-items:center;justify-content:center;padding:4% 0 2%;min-height:0}
+.disque{position:relative;height:100%;aspect-ratio:1.35;cursor:pointer}
+.disque > svg,.disque > img{position:absolute;top:0;left:0;height:100%;aspect-ratio:1;object-fit:cover;z-index:1;box-shadow:0 4px 10px #0003}
+.disque:hover::after{content:"🖼 changer";position:absolute;left:0;top:0;height:100%;aspect-ratio:1;z-index:2;display:flex;align-items:center;justify-content:center;background:#0008;color:#fff;font-weight:700}
+.vinyle{position:absolute;right:0;top:5%;height:90%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#eee 0 14%,#111 15% 18%,#222 19%,#111 30%,#2a2a2a 31%,#111 45%,#262626 46%,#111 70%);
+  animation:tourne 3s linear infinite;animation-play-state:paused}
+.joue .vinyle{animation-play-state:running}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.titre{text-align:center;font-weight:800;font-size:1.25em;padding:0 6%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artiste{text-align:center;color:var(--gris);padding:0 6%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{margin:4% 6% 0;height:5px;background:var(--piste);border-radius:3px;cursor:pointer;position:relative}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:var(--texte);border-radius:3px;width:0}
+.temps{display:flex;justify-content:space-between;padding:2% 6% 4%;font-size:.85em;font-variant-numeric:tabular-nums}
+.vide{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:8%;color:var(--gris)}
+
+/* Les "pages" de l'écran : lecture, liste (MENU), réglages */
+.liste,.reglages{display:none;flex:1;overflow:auto;margin:0;padding:0;list-style:none}
+.vitre[data-page=liste] .liste{display:block}
+.vitre[data-page=reglages] .reglages{display:block}
+.vitre:not([data-page=lecture]) .lecture{display:none}
+.liste li{padding:3% 6%;border-bottom:1px solid var(--ligne);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.liste li.on{background:linear-gradient(var(--sel1),var(--sel2));color:#fff;font-weight:600}
+
+.reglages{padding:2% 6% 4%}
+.reglages h3{font-size:1em;margin:8px 0 4px;color:var(--gris);font-weight:600}
+.choix{display:flex;flex-wrap:wrap;gap:5px}
+.choix button,.reglages .btn{font:600 1em system-ui;border:1px solid var(--ligne);background:var(--barre1);color:var(--texte);border-radius:6px;padding:4px 8px;cursor:pointer}
+.choix button.on{background:linear-gradient(var(--sel1),var(--sel2));color:#fff;border-color:transparent}
+.pastille{width:22px;height:22px;padding:0!important;border-radius:50%!important}
+.chemin{color:var(--gris);font-size:.9em;word-break:break-all;margin-bottom:4px}
+.reglages input[type=text]{width:100%;font:1em system-ui;padding:4px 6px;border:1px solid var(--ligne);border-radius:6px;background:var(--fond);color:var(--texte)}
+
+/* ===== La molette (dessin) ===== */
+.molette{position:absolute;left:50%;top:75.5%;width:76%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,#fff,#eceeef);box-shadow:inset 0 0 0 1px #0002,0 1px 0 #fff}
+.molette span{position:absolute;color:#7c8287;font-weight:800;transform:translate(-50%,-50%);pointer-events:none;font-size:14px;display:flex}
+.centre-dessin{position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:linear-gradient(135deg,#f4f5f6,#c9cdd1 55%,#eef0f1);box-shadow:inset 0 0 0 1px #0002}
+
+/* ===== Les boutons invisibles posés PAR-DESSUS ===== */
+.ipod > button{
+  position:absolute;transform:translate(-50%,-50%);
+  width:20%;aspect-ratio:1;border-radius:50%;
+  border:none;padding:0;background:transparent;cursor:pointer;
+  transition:background .15s, box-shadow .15s, opacity .2s;
+  -webkit-app-region:no-drag;
+}
+.ipod > button:hover{background:#14a39a1f;box-shadow:0 0 0 2px #14a39a66}
+.ipod > button:active{background:#14a39a40}
+.ipod > button:focus-visible{outline:none;box-shadow:0 0 0 3px #14a39a}
+#menu  {left:50%;  top:61.6%}
+#avant {left:21.2%;top:75.5%}
+#suite {left:78.8%;top:75.5%}
+#play  {left:50%;  top:89.4%}
+#centre{left:50%;  top:75.5%;width:29%}
+/* Petits boutons du haut, visibles au survol : + ⚙ × */
+.petit{top:2.3%;width:6.5%!important;background:#00000018!important;color:#333;font:700 12px/1 system-ui;opacity:0}
+#ajout{left:12%}#reglage{left:21%}#fermer{left:88%}
+.ipod:hover .petit{opacity:1}
+#fermer:hover{background:#ff5f57!important;color:#fff;box-shadow:none}
+</style>
+</head>
+<body>
+
+<div class="ipod" id="ipod">
+  <div class="ecran"><div class="vitre" id="vitre" data-page="lecture">
+    <div class="barre"><span id="etat">▶</span><b id="nomListe">Ma playlist</b><span id="melange" title="Aléatoire">🔀</span><span class="pile"><i></i></span></div>
+
+    <div class="lecture" id="lecture">
+      <div class="vide" id="vide">Recherche de ta musique…</div>
+    </div>
+
+    <ul class="liste" id="liste"></ul>
+
+    <div class="reglages">
+      <h3>Dossier de musique</h3>
+      <div class="chemin" id="cheminDossier">—</div>
+      <div class="choix">
+        <button class="btn" id="btnDossier">Changer de dossier</button>
+        <button class="btn" id="btnActualiser">🔄 Actualiser</button>
+      </div>
+      <h3>Couleur de l'écran</h3>
+      <div class="choix" id="themes"></div>
+      <h3>Nom de la playlist</h3>
+      <input type="text" id="champNom" maxlength="30">
+      <h3>Taille de l'iPod</h3>
+      <div class="choix" id="tailles"></div>
+      <h3>Mode aléatoire</h3>
+      <div class="choix"><button id="btnMelange">Désactivé</button></div>
+      <h3>Pochette du son en cours</h3>
+      <div class="choix">
+        <button class="btn" id="btnPochette">Choisir une image</button>
+        <button class="btn" id="btnOrigine">Remettre l'originale</button>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="molette">
+    <span style="left:50%;top:13%">MENU</span>
+    <span style="left:13%;top:50%">⏮</span>
+    <span style="left:87%;top:50%">⏭</span>
+    <span style="left:50%;top:87%">⏯</span>
+    <div class="centre-dessin"></div>
+  </div>
+
+  <button id="menu"   aria-label="Menu"></button>
+  <button id="avant"  aria-label="Précédent"></button>
+  <button id="suite"  aria-label="Suivant"></button>
+  <button id="play"   aria-label="Lecture"></button>
+  <button id="centre" aria-label="Choisir"></button>
+  <button id="ajout"   class="petit" title="Ajouter des sons">+</button>
+  <button id="reglage" class="petit" title="Réglages">⚙</button>
+  <button id="fermer"  class="petit" title="Fermer">×</button>
+</div>
+
+<input type="file" id="importer" accept="audio/*" multiple hidden>
+<input type="file" id="choixImage" accept="image/*" hidden>
+<audio id="audio"></audio>
+
+<script>
+{
+// ===== 1. Les éléments de la page =====
+const $ = id => document.getElementById(id);
+const ipod = $('ipod'), vitre = $('vitre'), audio = $('audio'), lecture = $('lecture'), liste = $('liste');
+
+// ===== 2. Les données =====
+let sons = [];        // chaque son = { url, nom, artiste, cle, imageMp3 }
+let index = 0;        // numéro du son en cours
+let historique = [];  // pour revenir en arrière en mode aléatoire
+
+// Les réglages, gardés dans la mémoire de l'appli (localStorage)
+const lire = (k, defaut) => { try { return JSON.parse(localStorage.getItem(k)) ?? defaut; } catch { return defaut; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const reglages = lire('reglages', { theme: 'blanc', nom: 'Ma playlist', taille: 1, aleatoire: false, dossier: null, dernier: null });
+const pochettesPerso = lire('pochettes', {});   // { cleDuSon: image }
+
+const THEMES = [['blanc','#fafafa'],['nuit','#121214'],['rose','#ff9cc2'],['bordeaux','#5a1424'],['menthe','#7fe0bd']];
+const TAILLES = [['S',0.6],['M',0.8],['L',1],['XL',1.25],['XXL',1.5]];
+
+// 4 pochettes dessinées, utilisées quand le son n'a pas d'image
+const dessins = [
+  `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ff4b2b"/><circle cx="50" cy="50" r="34" fill="none" stroke="#111" stroke-width="12" stroke-dasharray="150 30"/><circle cx="50" cy="50" r="12" fill="#111"/></svg>`,
+  `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#111"/>${[0,1,2,3,4,5].map(i=>`<rect x="${8+i*7}" y="${8+i*7}" width="${84-i*14}" height="${84-i*14}" fill="none" stroke="#f2efe6" stroke-width="3" transform="rotate(${i*6} 50 50)"/>`).join('')}</svg>`,
+  `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2f5bff"/><path d="M15 70 Q40 55 50 30 Q60 55 85 70 Q60 62 50 80 Q40 62 15 70Z" fill="#f4f1e8"/></svg>`,
+  `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#e3f05a"/>${Array.from({length:24},(_, i)=>`<rect x="48" y="10" width="4" height="30" fill="#555" transform="rotate(${i*15} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="6" fill="#555"/></svg>`
+];
+
+const minutes = s => isFinite(s) ? Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0') : '0:00';
+const propre = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ===== 3. Lire le titre, l'artiste et l'image cachés DANS le MP3 (étiquette "ID3") =====
+async function lireEtiquette(fichier){
+  const infos = {};
+  try {
+    const tete = new Uint8Array(await fichier.slice(0, 10).arrayBuffer());
+    if (String.fromCharCode(tete[0], tete[1], tete[2]) !== 'ID3') return infos;
+    const version = tete[3];
+    const taille = (tete[6]<<21) | (tete[7]<<14) | (tete[8]<<7) | tete[9];
+    const d = new Uint8Array(await fichier.slice(10, 10 + taille).arrayBuffer());
+    let p = 0;
+    if (tete[5] & 0x40) p = version === 4 ? ((d[0]<<21)|(d[1]<<14)|(d[2]<<7)|d[3]) : (((d[0]<<24)|(d[1]<<16)|(d[2]<<8)|d[3]) + 4);
+    const texte = (octets, enc) => {
+      const decod = enc === 0 ? 'latin1' : enc === 3 ? 'utf-8' : enc === 2 ? 'utf-16be' : 'utf-16';
+      return new TextDecoder(decod).decode(octets).replace(/\0/g, '').trim();
+    };
+    while (p + 10 < d.length) {
+      const id = String.fromCharCode(d[p], d[p+1], d[p+2], d[p+3]);
+      if (!/^[A-Z0-9]{4}$/.test(id)) break;
+      const t = version === 4 ? ((d[p+4]<<21)|(d[p+5]<<14)|(d[p+6]<<7)|d[p+7]) : ((d[p+4]<<24)|(d[p+5]<<16)|(d[p+6]<<8)|d[p+7]);
+      const c = d.subarray(p + 10, p + 10 + t);
+      if (id === 'TIT2') infos.titre = texte(c.subarray(1), c[0]);
+      if (id === 'TPE1') infos.artiste = texte(c.subarray(1), c[0]);
+      if (id === 'APIC') {
+        const enc = c[0]; let q = 1;
+        let mime = ''; while (c[q]) mime += String.fromCharCode(c[q++]); q++;   // type d'image
+        q++;                                                                   // genre d'image
+        if (enc === 1 || enc === 2) { while (q < c.length && (c[q] || c[q+1])) q += 2; q += 2; }
+        else { while (q < c.length && c[q]) q++; q++; }                        // description
+        infos.image = URL.createObjectURL(new Blob([c.subarray(q)], { type: mime || 'image/jpeg' }));
+      }
+      p += 10 + t;
+    }
+  } catch {}
+  return infos;
+}
+
+// Une image choisie -> réduite à 300x300 pour la garder en mémoire
+function reduireImage(fichier){
+  return new Promise(ok => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 300;
+      const cote = Math.min(img.width, img.height);
+      cv.getContext('2d').drawImage(img, (img.width-cote)/2, (img.height-cote)/2, cote, cote, 0, 0, 300, 300);
+      URL.revokeObjectURL(img.src);
+      ok(cv.toDataURL('image/jpeg', 0.85));
+    };
+    img.src = URL.createObjectURL(fichier);
+  });
+}
+
+// Quelle image montrer ? 1) celle que tu as choisie  2) celle du MP3  3) un dessin
+function pochetteDe(i){
+  const s = sons[i];
+  const image = pochettesPerso[s.cle] || s.imageMp3;
+  return image ? `<img src="${propre(image)}" alt="">` : dessins[i % 4];
+}
+
+// ===== 4. Afficher l'écran =====
+function dessiner(){
+  if (!sons.length) return;
+  const s = sons[index];
+  const num = String(index+1).padStart(2,'0') + ' / ' + String(sons.length).padStart(2,'0');
+  lecture.innerHTML = `
+    <div class="pochette"><div class="disque" id="disque" title="Changer la pochette"><div class="vinyle"></div>${pochetteDe(index)}</div></div>
+    <div class="titre">${propre(s.nom)}</div>
+    <div class="artiste">${propre(s.artiste)}</div>
+    <div class="prog" id="prog"><i id="barre"></i></div>
+    <div class="temps"><span id="t1">${minutes(audio.currentTime)}</span><span>${num}</span><span id="t2">${minutes(audio.duration)}</span></div>`;
+  $('prog').onclick = e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    if (audio.duration) audio.currentTime = (e.clientX - r.left) / r.width * audio.duration;
+  };
+  $('disque').onclick = () => $('choixImage').click();
+  liste.innerHTML = sons.map((x,i) => `<li data-i="${i}" class="${i===index?'on':''}">${propre(x.nom)}</li>`).join('');
+}
+
+function page(nom){ vitre.dataset.page = nom; }
+
+// ===== 5. Changer de son =====
+function changer(nouveau, garderHistorique = true){
+  if (garderHistorique && nouveau !== index) historique.push(index);
+  index = nouveau;
+  reglages.dernier = sons[index].cle; ecrire('reglages', reglages);   // on retient le dernier son
+  audio.src = sons[index].url;
+  dessiner();
+  audio.play().catch(()=>{});
+}
+
+// ===== 6. Charger les sons =====
+// Fabrique un "son" à partir de son nom, sa taille et son adresse
+const creerSon = (nomFichier, taille, url, chemin) => ({
+  url, chemin,
+  nom: nomFichier.replace(/\.[^.]+$/, ''),   // nom sans ".mp3"
+  artiste: 'Artiste inconnu',
+  cle: nomFichier + '|' + taille,             // pour retrouver ta pochette la prochaine fois
+  imageMp3: null
+});
+
+// Complète un son avec ce qui est écrit dans le fichier (titre, artiste, image)
+async function completer(son, source){
+  const infos = await lireEtiquette(source);
+  if (infos.titre) son.nom = infos.titre;
+  if (infos.artiste) son.artiste = infos.artiste;
+  if (infos.image) son.imageMp3 = infos.image;
+}
+
+// A) Le dossier de musique, lu automatiquement à l'ouverture
+async function chargerDossier(){
+  if (!window.appli) { $('vide').textContent = 'Clique sur + en haut pour ajouter tes sons'; return; }
+  const r = await window.appli.lister(reglages.dossier);
+  $('cheminDossier').textContent = r.dossier;
+  sons.forEach(s => s.url.startsWith('blob:') && URL.revokeObjectURL(s.url));
+  sons = r.sons.map(x => creerSon(x.nom, x.taille, x.url, x.chemin));
+  historique = [];
+  if (!sons.length) {
+    lecture.innerHTML = `<div class="vide">Aucun son trouvé dans ${propre(r.dossier)}. Mets des MP3 dedans, ou change de dossier dans ⚙</div>`;
+    liste.innerHTML = '';
+    return;
+  }
+  const retrouve = sons.findIndex(x => x.cle === reglages.dernier);   // on reprend où tu étais
+  index = retrouve >= 0 ? retrouve : 0;
+  audio.src = sons[index].url;
+  dessiner();
+  // Puis on lit les titres et pochettes cachés dans les fichiers, un par un
+  for (const [i, son] of sons.entries()) {
+    const octets = await window.appli.debut(son.chemin);
+    if (octets) await completer(son, new Blob([octets]));
+    if (i === index) dessiner();
+  }
+  dessiner();
+}
+
+// B) Le bouton + : ajoute des sons en plus (juste pour cette fois)
+$('importer').onchange = async () => {
+  const fichiers = [...$('importer').files];
+  if (!fichiers.length) return;
+  const nouveaux = await Promise.all(fichiers.map(async f => {
+    const son = creerSon(f.name, f.size, URL.createObjectURL(f), null);
+    await completer(son, f);
+    return son;
+  }));
+  const etaitVide = !sons.length;
+  sons = sons.concat(nouveaux);
+  if (etaitVide) { index = 0; audio.src = sons[0].url; }
+  page('lecture');
+  dessiner();
+  $('importer').value = '';
+};
+
+$('btnDossier').onclick = async () => {
+  if (!window.appli) return;
+  const d = await window.appli.choisirDossier();
+  if (!d) return;
+  reglages.dossier = d; ecrire('reglages', reglages);
+  audio.pause();
+  page('lecture');
+  chargerDossier();
+};
+$('btnActualiser').onclick = () => { audio.pause(); page('lecture'); chargerDossier(); };
+
+// Choisir une image pour le son en cours
+$('choixImage').onchange = async () => {
+  const f = $('choixImage').files[0];
+  if (!f || !sons.length) return;
+  pochettesPerso[sons[index].cle] = await reduireImage(f);
+  ecrire('pochettes', pochettesPerso);
+  page('lecture'); dessiner();
+  $('choixImage').value = '';
+};
+
+// ===== 7. Les boutons de la molette =====
+$('play').onclick = () => {
+  if (!sons.length) return $('importer').click();
+  if (audio.paused) audio.play(); else audio.pause();
+};
+
+$('suite').onclick = () => {
+  if (!sons.length) return;
+  let prochain;
+  if (reglages.aleatoire && sons.length > 1) {
+    do { prochain = Math.floor(Math.random() * sons.length); } while (prochain === index); // un autre son au hasard
+  } else {
+    prochain = index + 1;
+    if (prochain === sons.length) prochain = 0;
+  }
+  changer(prochain);
+};
+
+$('avant').onclick = () => {
+  if (!sons.length) return;
+  if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+  if (reglages.aleatoire && historique.length) return changer(historique.pop(), false);
+  let precedent = index - 1;
+  if (precedent < 0) precedent = sons.length - 1;
+  changer(precedent);
+};
+
+$('menu').onclick = () => {
+  if (!sons.length) return;
+  page(vitre.dataset.page === 'liste' ? 'lecture' : 'liste');
+};
+
+$('centre').onclick = () => {
+  if (vitre.dataset.page !== 'lecture') page('lecture');
+  else $('play').onclick();
+};
+
+liste.onclick = e => {
+  const li = e.target.closest('li');
+  if (!li) return;
+  page('lecture');
+  changer(Number(li.dataset.i));
+};
+
+$('ajout').onclick = () => $('importer').click();
+$('reglage').onclick = () => page(vitre.dataset.page === 'reglages' ? 'lecture' : 'reglages');
+$('fermer').onclick = () => window.close();
+
+// ===== 8. Les réglages =====
+function appliquer(){
+  vitre.dataset.theme = reglages.theme;
+  $('nomListe').textContent = reglages.nom || 'Ma playlist';
+  $('melange').classList.toggle('on', reglages.aleatoire);
+  $('btnMelange').textContent = reglages.aleatoire ? 'Activé 🔀' : 'Désactivé';
+  $('btnMelange').classList.toggle('on', reglages.aleatoire);
+  $('themes').innerHTML = THEMES.map(([nom, couleur]) =>
+    `<button class="pastille ${nom===reglages.theme?'on':''}" data-t="${nom}" title="${nom}" style="background:${couleur};outline:${nom===reglages.theme?'2px solid var(--sel2)':'none'};outline-offset:2px"></button>`).join('');
+  $('tailles').innerHTML = TAILLES.map(([nom, f]) => `<button data-f="${f}" class="${f===reglages.taille?'on':''}">${nom}</button>`).join('');
+  // Taille : l'appli Electron agrandit la fenêtre ; dans un navigateur on zoome la page
+  if (window.appli) window.appli.taille(reglages.taille);
+  else document.body.style.zoom = reglages.taille;
+  ecrire('reglages', reglages);
+}
+
+$('themes').onclick = e => { const b = e.target.closest('button'); if (b) { reglages.theme = b.dataset.t; appliquer(); } };
+$('tailles').onclick = e => { const b = e.target.closest('button'); if (b) { reglages.taille = Number(b.dataset.f); appliquer(); } };
+$('champNom').value = reglages.nom;
+$('champNom').oninput = () => { reglages.nom = $('champNom').value; appliquer(); };
+const basculerMelange = () => { reglages.aleatoire = !reglages.aleatoire; historique = []; appliquer(); };
+$('btnMelange').onclick = basculerMelange;
+$('melange').onclick = basculerMelange;
+$('btnPochette').onclick = () => sons.length && $('choixImage').click();
+$('btnOrigine').onclick = () => {
+  if (!sons.length) return;
+  delete pochettesPerso[sons[index].cle];
+  ecrire('pochettes', pochettesPerso);
+  page('lecture'); dessiner();
+};
+
+// ===== 9. L'audio parle à l'écran =====
+audio.onplay  = () => { ipod.classList.add('joue');    $('etat').textContent = '▶'; };
+audio.onpause = () => { ipod.classList.remove('joue'); $('etat').textContent = '❚❚'; };
+audio.onended = () => $('suite').onclick();
+audio.onloadedmetadata = () => { const t2 = $('t2'); if (t2) t2.textContent = minutes(audio.duration); };
+audio.ontimeupdate = () => {
+  const b = $('barre'), t1 = $('t1');
+  if (b && audio.duration) b.style.width = (audio.currentTime / audio.duration * 100) + '%';
+  if (t1) t1.textContent = minutes(audio.currentTime);
+};
+
+// ===== 10. Le clavier =====
+const PAS = TAILLES.map(t => t[1]);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;           // on écrit le nom : pas de raccourcis
+  if (e.target.tagName === 'BUTTON' && e.key === ' ') return;
+  if (e.key === ' ') { e.preventDefault(); $('play').onclick(); }
+  if (e.key === 'ArrowRight') $('suite').onclick();
+  if (e.key === 'ArrowLeft') $('avant').onclick();
+  if (e.key === 'a' || e.key === 'A') basculerMelange();
+  const i = PAS.indexOf(reglages.taille);
+  if (e.key === '+' && i < PAS.length-1) { reglages.taille = PAS[i+1]; appliquer(); }
+  if (e.key === '-' && i > 0) { reglages.taille = PAS[i-1]; appliquer(); }
+});
+
+appliquer();
+chargerDossier();
+}
+</script>
+</body>
+</html>

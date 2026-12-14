@@ -1,0 +1,11 @@
+{
+  "name": "ipod-nano",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron . --ozone-platform=x11 --no-sandbox"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}
