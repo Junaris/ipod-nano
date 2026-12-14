@@ -72,8 +72,8 @@ body{padding:10px;font:16px/1.5 "Ubuntu",Inter,system-ui,sans-serif;overflow:hid
 .choix{display:flex;flex-wrap:wrap;gap:5px}
 .choix button,.reglages .btn{font:600 1em system-ui;border:1px solid var(--ligne);background:var(--barre1);color:var(--texte);border-radius:6px;padding:4px 8px;cursor:pointer}
 .choix button.on{background:linear-gradient(var(--sel1),var(--sel2));color:#fff;border-color:transparent}
-const THEMES = [['blanc','#fafafa'],['nuit','#121214'],['rose','#ff9cc2'],['bordeaux','#5a1424'],['menthe','#7fe0bd'],['cite','#fa9058'],['pervenche','#9381ff'],['lavande','#d480bb'],['berry','#d5306d'],['olive','#9fb768'],['sang','#870002'],['lagon','#3e8da3'],['ocean','#25c5e9']];.chemin{color:var(--gris);font-size:.9em;word-break:break-all;margin-bottom:4px}
-.reglages input[type=text]{width:100%;font:1em system-ui;padding:4px 6px;border:1px solid var(--ligne);border-radius:6px;background:var(--fond);color:var(--texte)}
+.pastille{width:22px;height:22px;padding:0!important;border-radius:50%!important}
+.chemin{color:var(--gris);font-size:.9em;word-break:break-all;margin-bottom:4px}.reglages input[type=text]{width:100%;font:1em system-ui;padding:4px 6px;border:1px solid var(--ligne);border-radius:6px;background:var(--fond);color:var(--texte)}
 
 .molette{position:absolute;left:50%;top:75.5%;width:76%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle at 50% 35%,#fff,#eceeef);box-shadow:inset 0 0 0 1px #0002,0 1px 0 #fff}
@@ -173,8 +173,7 @@ const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 const reglages = lire('reglages', { theme: 'blanc', nom: 'Ma playlist', taille: 1, aleatoire: false, dossier: null, dernier: null });
 const pochettesPerso = lire('pochettes', {});
 
-const THEMES = [['blanc','#fafafa'],['nuit','#121214'],['rose','#ff9cc2'],['bordeaux','#5a1424'],['menthe','#7fe0bd']];
-const TAILLES = [['S',0.6],['M',0.8],['L',1],['XL',1.25],['XXL',1.5]];
+const THEMES = [['blanc','#fafafa'],['nuit','#121214'],['rose','#ff9cc2'],['bordeaux','#5a1424'],['menthe','#7fe0bd'],['cite','#fa9058'],['pervenche','#9381ff'],['lavande','#d480bb'],['berry','#d5306d'],['olive','#9fb768'],['sang','#870002'],['lagon','#3e8da3'],['ocean','#25c5e9']];const TAILLES = [['S',0.6],['M',0.8],['L',1],['XL',1.25],['XXL',1.5]];
 
 let pochettesDefaut = [];
 
