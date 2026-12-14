@@ -25,11 +25,10 @@ body{padding:10px;font:16px/1.5 "Ubuntu",Inter,system-ui,sans-serif;overflow:hid
 .vitre[data-theme=lagon]{--fond:#0c4542;--texte:#daf0fb;--gris:#75d1b7;--ligne:#3e8da3;--barre1:#3e8da3;--barre2:#0c4542;--sel1:#3e8da3;--sel2:#1f5f63;--piste:#1f5f63}
 .vitre[data-theme=ocean]{--fond:#021225;--texte:#f2fff6;--gris:#caffde;--ligne:#238689;--barre1:#238689;--barre2:#0b2a3a;--sel1:#25c5e9;--sel2:#238689;--piste:#12303f}
 
-/* ===== Le boîtier ===== */
 .ipod{
-  position:relative;               /* repère (0,0) pour les boutons */
+  position:relative;
   width:300px;aspect-ratio:320/620;
-  -webkit-app-region:drag;         /* on attrape l'iPod pour le déplacer */
+  -webkit-app-region:drag;
   border-radius:9% / 4.6%;
   background:linear-gradient(90deg,#9ea3a8,#e6e8ea 18%,#f7f8f9 50%,#dfe2e5 82%,#9a9fa4);
   box-shadow:0 4px 8px -2px #0006,inset 0 0 0 1px #fff8,inset 0 -6px 12px #0002;
@@ -61,7 +60,6 @@ body{padding:10px;font:16px/1.5 "Ubuntu",Inter,system-ui,sans-serif;overflow:hid
 .temps{display:flex;justify-content:space-between;padding:2% 6% 4%;font-size:.85em;font-variant-numeric:tabular-nums}
 .vide{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:8%;color:var(--gris)}
 
-/* Les "pages" de l'écran : lecture, liste (MENU), réglages */
 .liste,.reglages{display:none;flex:1;overflow:auto;margin:0;padding:0;list-style:none}
 .vitre[data-page=liste] .liste{display:block}
 .vitre[data-page=reglages] .reglages{display:block}
@@ -77,14 +75,12 @@ body{padding:10px;font:16px/1.5 "Ubuntu",Inter,system-ui,sans-serif;overflow:hid
 const THEMES = [['blanc','#fafafa'],['nuit','#121214'],['rose','#ff9cc2'],['bordeaux','#5a1424'],['menthe','#7fe0bd'],['cite','#fa9058'],['pervenche','#9381ff'],['lavande','#d480bb'],['berry','#d5306d'],['olive','#9fb768'],['sang','#870002'],['lagon','#3e8da3'],['ocean','#25c5e9']];.chemin{color:var(--gris);font-size:.9em;word-break:break-all;margin-bottom:4px}
 .reglages input[type=text]{width:100%;font:1em system-ui;padding:4px 6px;border:1px solid var(--ligne);border-radius:6px;background:var(--fond);color:var(--texte)}
 
-/* ===== La molette (dessin) ===== */
 .molette{position:absolute;left:50%;top:75.5%;width:76%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle at 50% 35%,#fff,#eceeef);box-shadow:inset 0 0 0 1px #0002,0 1px 0 #fff}
 .molette span{position:absolute;color:#7c8287;font-weight:800;transform:translate(-50%,-50%);pointer-events:none;font-size:14px;display:flex}
 .centre-dessin{position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
   background:linear-gradient(135deg,#f4f5f6,#c9cdd1 55%,#eef0f1);box-shadow:inset 0 0 0 1px #0002}
 
-/* ===== Les boutons invisibles posés PAR-DESSUS ===== */
 .ipod > button{
   position:absolute;transform:translate(-50%,-50%);
   width:20%;aspect-ratio:1;border-radius:50%;
@@ -100,7 +96,6 @@ const THEMES = [['blanc','#fafafa'],['nuit','#121214'],['rose','#ff9cc2'],['bord
 #suite {left:78.8%;top:75.5%}
 #play  {left:50%;  top:89.4%}
 #centre{left:50%;  top:75.5%;width:29%}
-/* Petits boutons du haut, visibles au survol : + ⚙ × */
 .petit{top:2.3%;width:6.5%!important;background:#00000018!important;color:#333;font:700 12px/1 system-ui;opacity:0}
 #ajout{left:12%}#reglage{left:21%}#fermer{left:88%}
 .ipod:hover .petit{opacity:1}
@@ -166,35 +161,28 @@ const THEMES = [['blanc','#fafafa'],['nuit','#121214'],['rose','#ff9cc2'],['bord
 
 <script>
 {
-// ===== 1. Les éléments de la page =====
 const $ = id => document.getElementById(id);
 const ipod = $('ipod'), vitre = $('vitre'), audio = $('audio'), lecture = $('lecture'), liste = $('liste');
 
-// ===== 2. Les données =====
-let sons = [];        // chaque son = { url, nom, artiste, cle, imageMp3 }
-let index = 0;        // numéro du son en cours
-let historique = [];  // pour revenir en arrière en mode aléatoire
+let sons = [];
+let index = 0;
+let historique = [];
 
-// Les réglages, gardés dans la mémoire de l'appli (localStorage)
 const lire = (k, defaut) => { try { return JSON.parse(localStorage.getItem(k)) ?? defaut; } catch { return defaut; } };
 const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const reglages = lire('reglages', { theme: 'blanc', nom: 'Ma playlist', taille: 1, aleatoire: false, dossier: null, dernier: null });
-const pochettesPerso = lire('pochettes', {});   // { cleDuSon: image }
+const pochettesPerso = lire('pochettes', {});
 
 const THEMES = [['blanc','#fafafa'],['nuit','#121214'],['rose','#ff9cc2'],['bordeaux','#5a1424'],['menthe','#7fe0bd']];
 const TAILLES = [['S',0.6],['M',0.8],['L',1],['XL',1.25],['XXL',1.5]];
 
-// Les pochettes par défaut : tes images, rangées dans le dossier pochettes/ de l'appli
 let pochettesDefaut = [];
 
-// Transforme un texte en nombre (toujours le même nombre pour le même texte)
-// -> un son reçoit toujours la même image, même si l'ordre de la liste change
 const numero = texte => { let n = 0; for (const c of texte) n = (n * 31 + c.charCodeAt(0)) >>> 0; return n; };
 
 const minutes = s => isFinite(s) ? Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0') : '0:00';
 const propre = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// ===== 3. Lire le titre, l'artiste et l'image cachés DANS le MP3 (étiquette "ID3") =====
 async function lireEtiquette(fichier){
   const infos = {};
   try {
@@ -230,7 +218,6 @@ async function lireEtiquette(fichier){
   return infos;
 }
 
-// Une image choisie -> réduite à 300x300 pour la garder en mémoire
 function reduireImage(fichier){
   return new Promise(ok => {
     const img = new Image();
@@ -245,7 +232,6 @@ function reduireImage(fichier){
   });
 }
 
-// Quelle image montrer ? 1) celle que tu as choisie  2) celle du MP3  3) un dessin
 function pochetteDe(i){
   const s = sons[i];
   const image = pochettesPerso[s.cle] || s.imageMp3
@@ -254,7 +240,6 @@ function pochetteDe(i){
                : `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ddd"/><text x="50" y="64" font-size="40" text-anchor="middle" fill="#888">♪</text></svg>`;
 }
 
-// ===== 4. Afficher l'écran =====
 function dessiner(){
   if (!sons.length) return;
   const s = sons[index];
@@ -275,27 +260,23 @@ function dessiner(){
 
 function page(nom){ vitre.dataset.page = nom; }
 
-// ===== 5. Changer de son =====
 function changer(nouveau, garderHistorique = true){
   if (garderHistorique && nouveau !== index) historique.push(index);
   index = nouveau;
-  reglages.dernier = sons[index].cle; ecrire('reglages', reglages);   // on retient le dernier son
+  reglages.dernier = sons[index].cle; ecrire('reglages', reglages);
   audio.src = sons[index].url;
   dessiner();
   audio.play().catch(()=>{});
 }
 
-// ===== 6. Charger les sons =====
-// Fabrique un "son" à partir de son nom, sa taille et son adresse
 const creerSon = (nomFichier, taille, url, chemin) => ({
   url, chemin,
-  nom: nomFichier.replace(/\.[^.]+$/, ''),   // nom sans ".mp3"
+  nom: nomFichier.replace(/\.[^.]+$/, ''),
   artiste: 'Artiste inconnu',
-  cle: nomFichier + '|' + taille,             // pour retrouver ta pochette la prochaine fois
+  cle: nomFichier + '|' + taille,
   imageMp3: null
 });
 
-// Complète un son avec ce qui est écrit dans le fichier (titre, artiste, image)
 async function completer(son, source){
   const infos = await lireEtiquette(source);
   if (infos.titre) son.nom = infos.titre;
@@ -303,7 +284,6 @@ async function completer(son, source){
   if (infos.image) son.imageMp3 = infos.image;
 }
 
-// A) Le dossier de musique, lu automatiquement à l'ouverture
 async function chargerDossier(){
   if (!window.appli) { $('vide').textContent = 'Clique sur + en haut pour ajouter tes sons'; return; }
   pochettesDefaut = await window.appli.pochettesDefaut();
@@ -317,11 +297,10 @@ async function chargerDossier(){
     liste.innerHTML = '';
     return;
   }
-  const retrouve = sons.findIndex(x => x.cle === reglages.dernier);   // on reprend où tu étais
+  const retrouve = sons.findIndex(x => x.cle === reglages.dernier);
   index = retrouve >= 0 ? retrouve : 0;
   audio.src = sons[index].url;
   dessiner();
-  // Puis on lit les titres et pochettes cachés dans les fichiers, un par un
   for (const [i, son] of sons.entries()) {
     const octets = await window.appli.debut(son.chemin);
     if (octets) await completer(son, new Blob([octets]));
@@ -330,7 +309,6 @@ async function chargerDossier(){
   dessiner();
 }
 
-// B) Le bouton + : ajoute des sons en plus (juste pour cette fois)
 $('importer').onchange = async () => {
   const fichiers = [...$('importer').files];
   if (!fichiers.length) return;
@@ -358,7 +336,6 @@ $('btnDossier').onclick = async () => {
 };
 $('btnActualiser').onclick = () => { audio.pause(); page('lecture'); chargerDossier(); };
 
-// Choisir une image pour le son en cours
 $('choixImage').onchange = async () => {
   const f = $('choixImage').files[0];
   if (!f || !sons.length) return;
@@ -368,7 +345,6 @@ $('choixImage').onchange = async () => {
   $('choixImage').value = '';
 };
 
-// ===== 7. Les boutons de la molette =====
 $('play').onclick = () => {
   if (!sons.length) return $('importer').click();
   if (audio.paused) audio.play(); else audio.pause();
@@ -378,7 +354,7 @@ $('suite').onclick = () => {
   if (!sons.length) return;
   let prochain;
   if (reglages.aleatoire && sons.length > 1) {
-    do { prochain = Math.floor(Math.random() * sons.length); } while (prochain === index); // un autre son au hasard
+    do { prochain = Math.floor(Math.random() * sons.length); } while (prochain === index);
   } else {
     prochain = index + 1;
     if (prochain === sons.length) prochain = 0;
@@ -416,7 +392,6 @@ $('ajout').onclick = () => $('importer').click();
 $('reglage').onclick = () => page(vitre.dataset.page === 'reglages' ? 'lecture' : 'reglages');
 $('fermer').onclick = () => window.close();
 
-// ===== 8. Les réglages =====
 function appliquer(){
   vitre.dataset.theme = reglages.theme;
   $('nomListe').textContent = reglages.nom || 'Ma playlist';
@@ -426,7 +401,6 @@ function appliquer(){
   $('themes').innerHTML = THEMES.map(([nom, couleur]) =>
     `<button class="pastille ${nom===reglages.theme?'on':''}" data-t="${nom}" title="${nom}" style="background:${couleur};outline:${nom===reglages.theme?'2px solid var(--sel2)':'none'};outline-offset:2px"></button>`).join('');
   $('tailles').innerHTML = TAILLES.map(([nom, f]) => `<button data-f="${f}" class="${f===reglages.taille?'on':''}">${nom}</button>`).join('');
-  // Taille : l'appli Electron agrandit la fenêtre ; dans un navigateur on zoome la page
   if (window.appli) window.appli.taille(reglages.taille);
   else document.body.style.zoom = reglages.taille;
   ecrire('reglages', reglages);
@@ -447,7 +421,6 @@ $('btnOrigine').onclick = () => {
   page('lecture'); dessiner();
 };
 
-// ===== 9. L'audio parle à l'écran =====
 audio.onplay  = () => { ipod.classList.add('joue');    $('etat').textContent = '▶'; };
 audio.onpause = () => { ipod.classList.remove('joue'); $('etat').textContent = '❚❚'; };
 audio.onended = () => $('suite').onclick();
@@ -458,10 +431,9 @@ audio.ontimeupdate = () => {
   if (t1) t1.textContent = minutes(audio.currentTime);
 };
 
-// ===== 10. Le clavier =====
 const PAS = TAILLES.map(t => t[1]);
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return;           // on écrit le nom : pas de raccourcis
+  if (e.target.tagName === 'INPUT') return;
   if (e.target.tagName === 'BUTTON' && e.key === ' ') return;
   if (e.key === ' ') { e.preventDefault(); $('play').onclick(); }
   if (e.key === 'ArrowRight') $('suite').onclick();
