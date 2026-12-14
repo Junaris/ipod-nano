@@ -16,6 +16,14 @@ body{padding:10px;font:16px/1.5 "Ubuntu",Inter,system-ui,sans-serif;overflow:hid
 .vitre[data-theme=rose]{--fond:#fff0f5;--texte:#3a1022;--gris:#9b5a75;--ligne:#f6d3e1;--barre1:#ffe1ec;--barre2:#ffc9dc;--sel1:#ff6fa5;--sel2:#e8457f;--piste:#f6cadb}
 .vitre[data-theme=bordeaux]{--fond:#1a0b0f;--texte:#f5e6c8;--gris:#c9a96b;--ligne:#3a1a22;--barre1:#4a1622;--barre2:#2c0d14;--sel1:#c9a24a;--sel2:#9c7a2a;--piste:#3d1c24}
 .vitre[data-theme=menthe]{--fond:#eefbf6;--texte:#0f3329;--gris:#4e7d70;--ligne:#cdeee2;--barre1:#dff7ee;--barre2:#c4efdf;--sel1:#2fc79a;--sel2:#16a17a;--piste:#c8e9dc}
+.vitre[data-theme=cite]{--fond:#fff6e8;--texte:#5a2e14;--gris:#b06a3a;--ligne:#fceabc;--barre1:#fceabc;--barre2:#fecc64;--sel1:#fa9058;--sel2:#95cafc;--piste:#fceabc}
+.vitre[data-theme=pervenche]{--fond:#fbf7ff;--texte:#2e2566;--gris:#8a7fd6;--ligne:#ffeedd;--barre1:#ffeedd;--barre2:#ffd8be;--sel1:#b8b8ff;--sel2:#9381ff;--piste:#ffd8be}
+.vitre[data-theme=lavande]{--fond:#eaf7ec;--texte:#3d2350;--gris:#a775c9;--ligne:#e2d9d9;--barre1:#e2d9d9;--barre2:#deafc2;--sel1:#d480bb;--sel2:#a775c9;--piste:#deafc2}
+.vitre[data-theme=berry]{--fond:#fbe0e0;--texte:#4a0f26;--gris:#d5306d;--ligne:#ff92c1;--barre1:#efd47a;--barre2:#eeb17d;--sel1:#ff92c1;--sel2:#d5306d;--piste:#eeb17d}
+.vitre[data-theme=olive]{--fond:#fbf8e0;--texte:#3a2a12;--gris:#d57530;--ligne:#eee47d;--barre1:#eee47d;--barre2:#9fb768;--sel1:#ffbc92;--sel2:#d57530;--piste:#eee47d}
+.vitre[data-theme=sang]{--fond:#2a0001;--texte:#f5ffe9;--gris:#afd6d1;--ligne:#870002;--barre1:#a46030;--barre2:#870002;--sel1:#a46030;--sel2:#870002;--piste:#4a0a08}
+.vitre[data-theme=lagon]{--fond:#0c4542;--texte:#daf0fb;--gris:#75d1b7;--ligne:#3e8da3;--barre1:#3e8da3;--barre2:#0c4542;--sel1:#3e8da3;--sel2:#1f5f63;--piste:#1f5f63}
+.vitre[data-theme=ocean]{--fond:#021225;--texte:#f2fff6;--gris:#caffde;--ligne:#238689;--barre1:#238689;--barre2:#0b2a3a;--sel1:#25c5e9;--sel2:#238689;--piste:#12303f}
 
 /* ===== Le boîtier ===== */
 .ipod{
@@ -66,8 +74,7 @@ body{padding:10px;font:16px/1.5 "Ubuntu",Inter,system-ui,sans-serif;overflow:hid
 .choix{display:flex;flex-wrap:wrap;gap:5px}
 .choix button,.reglages .btn{font:600 1em system-ui;border:1px solid var(--ligne);background:var(--barre1);color:var(--texte);border-radius:6px;padding:4px 8px;cursor:pointer}
 .choix button.on{background:linear-gradient(var(--sel1),var(--sel2));color:#fff;border-color:transparent}
-.pastille{width:22px;height:22px;padding:0!important;border-radius:50%!important}
-.chemin{color:var(--gris);font-size:.9em;word-break:break-all;margin-bottom:4px}
+const THEMES = [['blanc','#fafafa'],['nuit','#121214'],['rose','#ff9cc2'],['bordeaux','#5a1424'],['menthe','#7fe0bd'],['cite','#fa9058'],['pervenche','#9381ff'],['lavande','#d480bb'],['berry','#d5306d'],['olive','#9fb768'],['sang','#870002'],['lagon','#3e8da3'],['ocean','#25c5e9']];.chemin{color:var(--gris);font-size:.9em;word-break:break-all;margin-bottom:4px}
 .reglages input[type=text]{width:100%;font:1em system-ui;padding:4px 6px;border:1px solid var(--ligne);border-radius:6px;background:var(--fond);color:var(--texte)}
 
 /* ===== La molette (dessin) ===== */
