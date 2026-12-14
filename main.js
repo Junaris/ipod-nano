@@ -77,6 +77,15 @@ ipcMain.handle('debut', (e, chemin) => {
   } finally { fs.closeSync(fd); }
 });
 
+// La page demande : "donne-moi les pochettes par défaut" (le dossier pochettes/ de l'appli)
+ipcMain.handle('pochettesDefaut', () => {
+  const dossier = path.join(__dirname, 'pochettes');
+  let noms = [];
+  try { noms = fs.readdirSync(dossier).filter(n => /\.(png|jpe?g|webp|gif)$/i.test(n)); } catch {}
+  return noms.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }))
+             .map(n => pathToFileURL(path.join(dossier, n)).href);
+});
+
 // La page demande : "ouvre la fenêtre pour choisir un dossier"
 ipcMain.handle('choisirDossier', async () => {
   const r = await dialog.showOpenDialog(fenetre, { title: 'Choisis ton dossier de musique', properties: ['openDirectory'] });

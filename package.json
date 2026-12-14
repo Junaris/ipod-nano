@@ -6,6 +6,6 @@
     "start": "electron . --ozone-platform=x11 --no-sandbox"
   },
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": ">=30.0.0"
   }
 }

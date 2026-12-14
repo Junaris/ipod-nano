@@ -177,13 +177,12 @@ const pochettesPerso = lire('pochettes', {});   // { cleDuSon: image }
 const THEMES = [['blanc','#fafafa'],['nuit','#121214'],['rose','#ff9cc2'],['bordeaux','#5a1424'],['menthe','#7fe0bd']];
 const TAILLES = [['S',0.6],['M',0.8],['L',1],['XL',1.25],['XXL',1.5]];
 
-// 4 pochettes dessinées, utilisées quand le son n'a pas d'image
-const dessins = [
-  `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ff4b2b"/><circle cx="50" cy="50" r="34" fill="none" stroke="#111" stroke-width="12" stroke-dasharray="150 30"/><circle cx="50" cy="50" r="12" fill="#111"/></svg>`,
-  `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#111"/>${[0,1,2,3,4,5].map(i=>`<rect x="${8+i*7}" y="${8+i*7}" width="${84-i*14}" height="${84-i*14}" fill="none" stroke="#f2efe6" stroke-width="3" transform="rotate(${i*6} 50 50)"/>`).join('')}</svg>`,
-  `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2f5bff"/><path d="M15 70 Q40 55 50 30 Q60 55 85 70 Q60 62 50 80 Q40 62 15 70Z" fill="#f4f1e8"/></svg>`,
-  `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#e3f05a"/>${Array.from({length:24},(_, i)=>`<rect x="48" y="10" width="4" height="30" fill="#555" transform="rotate(${i*15} 50 50)"/>`).join('')}<circle cx="50" cy="50" r="6" fill="#555"/></svg>`
-];
+// Les pochettes par défaut : tes images, rangées dans le dossier pochettes/ de l'appli
+let pochettesDefaut = [];
+
+// Transforme un texte en nombre (toujours le même nombre pour le même texte)
+// -> un son reçoit toujours la même image, même si l'ordre de la liste change
+const numero = texte => { let n = 0; for (const c of texte) n = (n * 31 + c.charCodeAt(0)) >>> 0; return n; };
 
 const minutes = s => isFinite(s) ? Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0') : '0:00';
 const propre = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -242,8 +241,10 @@ function reduireImage(fichier){
 // Quelle image montrer ? 1) celle que tu as choisie  2) celle du MP3  3) un dessin
 function pochetteDe(i){
   const s = sons[i];
-  const image = pochettesPerso[s.cle] || s.imageMp3;
-  return image ? `<img src="${propre(image)}" alt="">` : dessins[i % 4];
+  const image = pochettesPerso[s.cle] || s.imageMp3
+    || (pochettesDefaut.length ? pochettesDefaut[numero(s.cle) % pochettesDefaut.length] : null);
+  return image ? `<img src="${propre(image)}" alt="">`
+               : `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ddd"/><text x="50" y="64" font-size="40" text-anchor="middle" fill="#888">♪</text></svg>`;
 }
 
 // ===== 4. Afficher l'écran =====
@@ -298,6 +299,7 @@ async function completer(son, source){
 // A) Le dossier de musique, lu automatiquement à l'ouverture
 async function chargerDossier(){
   if (!window.appli) { $('vide').textContent = 'Clique sur + en haut pour ajouter tes sons'; return; }
+  pochettesDefaut = await window.appli.pochettesDefaut();
   const r = await window.appli.lister(reglages.dossier);
   $('cheminDossier').textContent = r.dossier;
   sons.forEach(s => s.url.startsWith('blob:') && URL.revokeObjectURL(s.url));
